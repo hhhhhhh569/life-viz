@@ -146,7 +146,33 @@
 
 ## 6. 尚未验证 / 明确限制
 
-- **没有远端 GitHub Actions 运行记录**：工作流文件、action major tag 和 `base: './'` 产物路径已核对；把仓库实际推到 GitHub、在 Settings→Pages 选 GitHub Actions 并观察首次部署仍需要你来做。
 - **没有在真实低端设备/手机 Safari/Firefox 上实测**：本次只有本机 Windows Edge（headless）。首次挂载的 0.4–1.1s（软件渲染）和小屏密集格子的触控体验，需要在你的真机上再感受一下。
 - M2–M4 全部未实现（真实记录、统计/分享卡、导入导出/正式清空）；`记录`、`面板` 是占位，`设置`里对应按钮禁用。不要用本轮版本作为唯一数据备份。
 - 没有做屏幕阅读器（NVDA/VoiceOver）实际朗读测试；只验证了语义标签、`aria-*`、键盘焦点、可访问名称和对比度计算。
+
+> 原先列出的“没有远端 GitHub Actions 运行记录”已于 2026-12-19 解除，实跑记录见下节。
+
+## 7. GitHub Pages 远端实跑（2026-12-19 补充）
+
+### 7.1 仓库、推送与 Pages 设置
+
+- 远程仓库：`https://github.com/hhhhhhh569/life-viz`（public，默认分支 `main`）。
+- 本地 `origin`：`https://github.com/hhhhhhh569/life-viz.git`；`git push -u origin main` 成功，`main` 跟踪 `origin/main`。
+- Pages：通过 GitHub API 启用 `build_type: workflow`；`html_url` 为 `https://hhhhhhh569.github.io/life-viz/`，`https_enforced: true`。
+
+### 7.2 Actions 运行
+
+| 运行 | 触发 | 提交 | 结果 |
+| --- | --- | --- | --- |
+| [Run #1 · 50445765739](https://github.com/hhhhhhh569/life-viz/actions/runs/50445765739) | push `main` | `db1ac16` | completed / success |
+| [Run #2 · 50446136496](https://github.com/hhhhhh569/life-viz/actions/runs/50446136496) | workflow_dispatch | `db1ac16` | completed / success |
+
+两次运行的两个 job（Test and build、Deploy to Pages）均为 success；步骤包含 `npm ci`、`npm run test`、`npm run build`、Configure Pages、Upload dist as Pages artifact、Deploy to Pages。下载的 `github-pages` artifact 内为 `index.html`、`favicon.svg`、`assets/index-6XjPe8SK.js`、`assets/index-D9MWM9k_.css`，与本地 `dist/` 文件名和字节数一致。
+
+### 7.3 线上访问与浏览器验收
+
+- 线上 `https://hhhhhhh569.github.io/life-viz/` 及 `favicon.svg`、JS、CSS 均返回 `200`（体积分别为 747 / 919 / 243277 / 49643 字节，与构建产物一致）；HTML 中脚本与样式为相对路径 `./assets/...`，在仓库子路径下正确解析。
+- 用本机 Edge headless 直接打开线上地址：首次引导标题“把一生，画成一张周历。”可见；填入示例生日 `2004-03-15` 并点击“开始记录”后进入周历，摘要“你已走过 1,187 周， 正在第 1,188 周。”，`.week-cell` 数量为 `4420`；`localStorage` 只有 `life-viz:v1` 且 `settings.onboarded === true`、`settings.birthDate === "2004-03-15"`。
+- 线上页面加载的 4 个请求全部同源（`https://hhhhhhh569.github.io`），外部请求 `[]`；console error `[]`、page error `[]`。
+- 传播观察：Pages 部署刚完成时，本机出口的 CDN 节点对 `/life-viz/` 一度仍返回旧的 404（`x-cache: HIT`）；同一时间另一出口抓取已返回 200。约 2 分钟后本机出口与浏览器也均拿到 200。该现象属于 CDN 传播，无需修改构建配置。
+- 本轮只改了文档，未改应用代码，因此沿用前述本地测试与构建结果；新增验证只针对远端部署与线上加载。

@@ -91,10 +91,10 @@
 | 事项 | 已接受的状态 / 决定 | 对 M2 的约束 |
 | --- | --- | --- |
 | M2–M4 未实现 | 正常，本来就在 M1 范围之外；本轮只有占位页与禁用按钮 | M2 只做真实每日记录及相关同步；不提前做 M3 面板/分享卡，也不提前做 M4 导入/导出/正式清空 |
-| GitHub Actions 未远端实跑 | 当前仓库只有本地 `main`、未配置 remote，因此暂不 push、不创建远程仓库；登记为 **M5 待验证项**（非新功能范围），不阻塞 M2 | M2 不调整部署架构；以后首次 push 时，再验证 Settings → Pages 选择 GitHub Actions、工作流构建/部署成功、线上相对资源路径可用 |
+| GitHub Actions 部署（原登记为“未远端实跑”，**2026-12-19 已解除**） | 维护者随后要求创建远程仓库：已建 public 仓库 `hhhhhhh569/life-viz`，推送 `main`，Pages 来源设为 GitHub Actions；推送触发与手动触发的两次运行均成功，线上页面、JS、CSS、favicon 均 200，Edge 在线上完成引导并进入 4,420 格周历 | 已不再是待验证项或 M2 的阻塞；M2 不调整部署架构，但每次推送仍应确认 Actions 与线上版本 |
 | Edge headless（软件渲染）冷启动首帧约 1.0–1.1s、同进程暖启动约 0.39s | 对个人 MVP 完全可接受 | **不要在 M2 顺手重构成 Canvas 或按行虚拟化**；Canvas 只按规格留给 M3 的分享卡，网格仍保持当前原生按钮 + `memo` + 遮罩方案 |
 | 未做屏幕阅读器实读、无手势缩放、周格单格 <44px | 记录为已知限制即可，不是 M2 要补的 bug | M2 真正要保证的是：抽屉里新增的真实记录表单控件/保存/取消按钮触控目标足够大（≥44px 高）且键盘可操作、错误文本可读；不要求给周历网格加缩放或重做无障碍架构 |
 | 损坏的本机数据只警告、不抢救 | 可接受；M1 不会静默覆盖旧 key，用户再次提交才开始覆盖 | M2 有真实记录后更要保证任何写入/校验失败都不静默覆盖旧数据；导出/备份/损坏抢救仍留到 M4 |
 | 无 React Fast Refresh | 不影响生产构建与使用，忽略即可 | 无需为此新增插件或改动依赖白名单 |
 
-**M5 待验证清单（不阻塞 M2）**：创建远端空仓库并 push `main` → 在仓库 Settings → Pages → Build and deployment → Source 选择 **GitHub Actions** → 触发/观察 `.github/workflows/deploy.yml` 的 test、build、deploy 全部成功 → 打开 Pages 地址确认脚本/样式/favicon 均从仓库子路径加载、应用可完成引导并进入周历。
+**M5 部署验证（2026-12-19 已完成，不再阻塞 M2）**：远端仓库 `https://github.com/hhhhhhh569/life-viz` 已创建并推送 `main`；仓库 Settings → Pages → Source 已选择 **GitHub Actions**；`.github/workflows/deploy.yml` 由 push 触发的 Run #1 与手动触发的 Run #2 均完成且 test、build、deploy 全成功；线上地址 <https://hhhhhhh569.github.io/life-viz/> 的 HTML、JS、CSS、favicon 均返回 200，并在线上 Edge 中完成首次引导、渲染 4,420 格周历，无外部请求与 console error。实测详情见 `docs/VERIFICATION.md` 第 7 节。

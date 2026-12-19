@@ -6,6 +6,8 @@
 
 当前版本 **v0.1.0 · M1 预览**：已完成 M0（项目/类型/日期与存储纯函数/单测）与 M1（首次引导、设置、周历主画布、周详情抽屉、三页签骨架）。真实每日记录属于 M2，尚未开始。
 
+**在线版本**：<https://hhhhhhh569.github.io/life-viz/>　·　**源码仓库**：<https://github.com/hhhhhhh569/life-viz>
+
 ![人生周历桌面端首屏](docs/screenshots/02-calendar-desktop.png)
 
 <sub>截图使用示例生日 2004-03-15、浏览器日期 2026-12-19；你实际看到的天数、周数会按今天自动计算。</sub>
@@ -116,6 +118,13 @@ npm run preview # 可选：本地检查 dist
 
 > 若仓库设置里 Pages 的 Source 仍是 “Deploy from a branch”，工作流不会自动接管部署；先切到 GitHub Actions。首次启用 Pages 若提示授权，按页面提示确认即可。
 
+### 当前部署状态（2026-12-19 已验证）
+
+- 远程仓库：[hhhhhhh569/life-viz](https://github.com/hhhhhhh569/life-viz)（public），本地 `origin` 指向 `https://github.com/hhhhhhh569/life-viz.git`，`main` 已推送并跟踪 `origin/main`。
+- Pages 的 Build and deployment → Source 已设为 **GitHub Actions**；推送触发的 Run #1（[50445765739](https://github.com/hhhhhhh569/life-viz/actions/runs/50445765739)）与手动触发的 Run #2（[50446136496](https://github.com/hhhhhhh569/life-viz/actions/runs/50446136496)）两个 job 的 test、build、deploy 全部成功，部署提交 `db1ac16`。
+- 实跑直接验证了 `base: './'` 在仓库子路径下的表现：线上页面、JS、CSS、favicon 均返回 200；用 Edge 打开线上地址从首次引导走到周历，显示 4,420 个周格、摘要“你已走过 1,187 周，正在第 1,188 周”，`localStorage` 仅写入 `life-viz:v1`；线上页面加载的 4 个请求全部同源，console error / page error 均为 0。
+- 说明：部署完成后的几分钟内，本机网络出口的 CDN 节点仍缓存过旧的 404；稍后同一地址已返回 200。若你刚推送就看到旧内容，先强制刷新并等 1–2 分钟，通常是 Pages/CDN 传播延迟而非构建或 `base` 路径问题。
+
 ## 数据模型 v1
 
 ```ts
@@ -218,14 +227,13 @@ docs/
 - 4,420 个原生按钮键盘可操作，但未做真实屏幕阅读器（NVDA/VoiceOver）实读测试；密集格子在小屏上单格小于 44px，未做双指缩放或自定义长按放大（触控用横向滚动 +「定位本周」+ 点击打开抽屉来补偿）。这些是已知限制；M2 要保证的是抽屉内真实表单按钮好点（≥44px 高）、键盘可用、错误可读，而不是重做网格手势/无障碍架构。
 - 性能在本机 Edge headless（软件渲染）实测：稳定后 60fps（16.7ms/帧）；生产构建开关「只看已走过」在定向脚本中 1–2 帧完成（约 13–46ms，无 long task；完整验收流程中偶有一次约 60–240ms 的帧调度波动）；冷启动首次绘制到首帧约 1.0–1.1s（主要是 4,420 个格子首次栅格化），同一浏览器进程暖启动约 0.39s。**这两项启动耗时对个人 MVP 已接受**；M2 不顺手重构成 Canvas 或按行虚拟化（Canvas 只按规格用于 M3 分享卡）。
 - 界面按 360 / 768 / 1280 三档用 Edge 验收；未逐一手测 Safari、Firefox 或旧版浏览器。日期输入框的占位格式由浏览器语言决定，中英文系统显示会略有不同。
-- GitHub Actions 工作流已按官方 Pages 流程写好，但尚未在真实 GitHub 仓库里执行过（当前仓库只有本地 `main`、未配置 remote）；登记为 **M5 待验证项**，不阻塞 M2。首次 push 后请按上面步骤在 Pages 选择 GitHub Actions，并确认 Actions 的构建/部署与线上相对资源路径都成功。
 
 ## 后续路线
 
 1. **M2 每日记录**：记录页表单与本地保存、回填、修改、取消字段、只填一项也能存、过去补记、未来禁写、清空字段删当日 log；周抽屉显示真实 7 天记录并同步周历/面板。
 2. **M3 数据面板与分享**：在 `src/lib/` 实现并单测统计口径（缺失不按 0，兼容空/单日/不足一周），做热力图、趋势、温和复盘；用原生 Canvas 画分享卡并导出 PNG，不含出生日期与笔记。
 3. **M4 备份与迁移**：JSON 导出/下载备份、严格导入（外层校验、中文错误、失败不改数据、导入前写 `life-viz:backup` 再原子替换）、带二次确认的清空所有数据。
-4. **M5 待验证（不阻塞 M2，非新功能）**：首次 push `main` 后远端实跑 GitHub Pages 工作流并确认线上访问正常。
+4. **M5 部署验证（已完成，2026-12-19）**：远程仓库、首次推送、GitHub Actions 两次成功运行与线上访问均已实跑验证；结论记录在 [docs/VERIFICATION.md](docs/VERIFICATION.md) 第 7 节。后续仍须在每次里程碑推送后确认 Actions 与线上版本。
 
 ---
 

@@ -1,0 +1,1001 @@
+.calendar-page {
+  padding: 44px 0 0;
+  animation: page-soft-in 0.36s var(--ease-out) both;
+}
+
+.calendar-page:focus {
+  outline: none;
+}
+
+/* ---------- 首屏摘要 ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 36px;
+  padding: 12px 4px 38px;
+}
+
+.hero__copy {
+  min-width: 0;
+  max-width: 840px;
+}
+
+.hero .eyebrow {
+  margin-bottom: 18px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.hero__title {
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4vw, 3.55rem);
+  font-weight: 700;
+  line-height: 1.23;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.hero__number {
+  display: inline-block;
+  color: var(--color-clay-deep);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.hero__lede {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 18px;
+  color: var(--color-ink-soft);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.hero__lede span {
+  color: var(--color-ink-muted);
+}
+
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.hero__meta > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 18px;
+  border-left: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+
+.hero__meta > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.hero__meta > div:last-child {
+  padding-right: 0;
+}
+
+.hero__meta dt {
+  color: var(--color-ink-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+}
+
+.hero__meta dd {
+  color: var(--color-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 本周纸卡 ---------- */
+
+.week-card {
+  position: relative;
+  align-self: end;
+  width: 266px;
+  padding: 20px 22px 17px;
+  border: 1px solid rgba(120, 84, 52, 0.16);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 42%),
+    #fffaf1;
+  box-shadow:
+    0 22px 46px -32px rgba(96, 63, 35, 0.48),
+    0 1px 2px rgba(96, 63, 35, 0.05);
+  transform: rotate(1.2deg);
+  transform-origin: center;
+}
+
+.week-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(120, 84, 52, 0.1);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
+.week-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.week-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 42px;
+}
+
+.week-card__kicker {
+  padding-top: 4px;
+  color: var(--color-clay-deep);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.week-card__seal {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -2px;
+  padding-left: 0.08em;
+  border: 1px solid rgba(174, 87, 55, 0.55);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px #fffaf1,
+    inset 0 0 0 3px rgba(174, 87, 55, 0.25);
+  color: var(--color-clay-deep);
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  transform: rotate(6deg);
+}
+
+.week-card__label {
+  margin-top: 2px;
+  color: var(--color-ink-soft);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+
+.week-card__range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1px;
+  color: var(--color-ink);
+  font-family: Georgia, "Times New Roman", var(--font-serif);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.week-card__dash {
+  display: inline-block;
+  width: 22px;
+  height: 1.5px;
+  border-radius: 99px;
+  background: var(--color-clay);
+  opacity: 0.68;
+}
+
+.week-card__year {
+  margin-top: 4px;
+  color: var(--color-ink-muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.week-card__days {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  margin-top: 18px;
+}
+
+.week-card__days::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 8%;
+  left: 8%;
+  height: 1px;
+  background: rgba(120, 84, 52, 0.15);
+}
+
+.week-card__day {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+}
+
+.week-card__day-mark {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(62, 52, 43, 0.16);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.week-card__day.is-past .week-card__day-mark {
+  border-color: transparent;
+  background: var(--color-clay-soft);
+}
+
+.week-card__day.is-today .week-card__day-mark {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-amber);
+  box-shadow: 0 0 0 3px rgba(224, 154, 91, 0.22);
+}
+
+.week-card__days-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  padding: 0 1px;
+  color: var(--color-ink-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- 周历画布 ---------- */
+
+.calendar-frame {
+  position: relative;
+  padding: 28px 28px 20px;
+  border: 1px solid rgba(62, 52, 43, 0.11);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  margin-bottom: 18px;
+}
+
+.calendar-toolbar__heading {
+  min-width: 250px;
+}
+
+.calendar-toolbar__heading h2 {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.calendar-toolbar__sub {
+  margin-top: 6px;
+  color: var(--color-ink-muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.calendar-toolbar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 18px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.legend__swatch {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3.5px;
+}
+
+.legend__swatch--past {
+  border: 1px solid rgba(138, 66, 38, 0.26);
+  background: var(--color-clay);
+}
+
+.legend__swatch--current {
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-amber);
+  box-shadow: 0 0 0 2px rgba(224, 154, 91, 0.24);
+}
+
+.legend__swatch--current::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  transform: translate(-50%, -50%);
+}
+
+.legend__swatch--future {
+  border: 1px solid rgba(43, 42, 40, 0.25);
+  background: transparent;
+}
+
+.calendar-switch {
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--color-line);
+  background: rgba(250, 247, 241, 0.85);
+  color: var(--color-ink-soft);
+  font-size: 12.5px;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.calendar-switch:hover {
+  border-color: var(--color-line-strong);
+  color: var(--color-ink);
+}
+
+.calendar-switch.is-on {
+  border-color: rgba(174, 87, 55, 0.34);
+  background: #fbf1e4;
+  color: var(--color-ink);
+}
+
+.locate-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.locate-button svg {
+  color: var(--color-clay-deep);
+}
+
+.locate-button:hover {
+  border-color: var(--color-line-strong);
+  background: rgba(255, 253, 249, 0.74);
+  color: var(--color-clay-deep);
+}
+
+.empty-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+  padding: 9px 14px;
+  border: 1px solid #f0dfca;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #fbf4e8, #fdf8f0);
+  color: var(--color-ink-soft);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.empty-note__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px dashed var(--color-clay-soft);
+  border-radius: 8px;
+}
+
+.empty-note__mark span {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--color-amber);
+}
+
+.empty-note p {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.empty-note strong {
+  margin-right: 4px;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.empty-note .text-link {
+  flex: none;
+  margin-left: auto;
+}
+
+/* ---------- 网格本体 ---------- */
+
+.calendar-scroller {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  padding: 7px 5px 9px;
+  border-radius: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(62, 52, 43, 0.26) transparent;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.calendar-scroller::-webkit-scrollbar {
+  height: 8px;
+}
+
+.calendar-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.calendar-scroller::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(62, 52, 43, 0.22);
+}
+
+.life-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px repeat(52, minmax(0, 1fr));
+  align-items: center;
+  column-gap: clamp(2px, 0.32vw, 4px);
+  row-gap: clamp(2px, 0.32vw, 4px);
+  width: 100%;
+  animation: grid-reveal 0.55s var(--ease-out) both;
+}
+
+.age-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1px;
+  padding-right: 2px;
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.age-label--decade {
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.age-label__unit {
+  font-size: 9px;
+  font-weight: 400;
+  opacity: 0.82;
+}
+
+.week-cell {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  height: auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3.5px;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    transform 0.16s var(--ease-out),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.week-cell--past {
+  border-color: rgba(138, 66, 38, 0.2);
+  background: var(--color-clay);
+}
+
+.week-cell--current {
+  z-index: 2;
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-amber);
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1.5px;
+  box-shadow: 0 0 0 2px rgba(201, 111, 74, 0.34);
+}
+
+/* 柔和的呼吸环只动 transform/opacity，避免每帧重绘整张网格。 */
+.week-cell--current::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border: 1.5px solid rgba(201, 111, 74, 0.62);
+  border-radius: 7px;
+  opacity: 0;
+  pointer-events: none;
+  animation: current-ripple 3.8s ease-out 0.9s infinite;
+}
+
+/* 本周格子中央的小圆点：即便没有颜色，形状也与已走过/未来不同。 */
+.week-cell--current::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24%;
+  height: 24%;
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  transform: translate(-50%, -50%);
+}
+
+.week-cell--future {
+  border-color: rgba(43, 42, 40, 0.17);
+  background: transparent;
+}
+
+/* 未来周遮罩：覆盖在 future 格子上方，只淡出、不删除 DOM；压住颜色也挡住点击。 */
+.future-veil {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  visibility: hidden;
+  border-radius: 4px;
+  background: var(--color-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s linear 0.22s;
+}
+
+.calendar-scroller--past-only .future-veil {
+  visibility: visible;
+  background: var(--color-surface);
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s;
+}
+
+@keyframes grid-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes current-ripple {
+  0% {
+    opacity: 0.62;
+    transform: scale(0.86);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.week-cell:focus-visible {
+  z-index: 5;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 4px var(--color-surface),
+    0 0 0 6px rgba(43, 42, 40, 0.25);
+}
+
+.calendar-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.calendar-footer__hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-ink-soft);
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+
+.calendar-footer__note {
+  text-align: right;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .week-cell:hover {
+    z-index: 3;
+    transform: scale(1.22);
+    box-shadow: 0 3px 8px rgba(90, 54, 30, 0.24);
+  }
+
+  .week-cell--past:hover {
+    background: #cf7752;
+  }
+
+  .week-cell--future:hover {
+    border-color: rgba(43, 42, 40, 0.36);
+    background: rgba(224, 154, 91, 0.16);
+  }
+
+}
+
+/* ---------- 响应式周历 ---------- */
+
+@media (max-width: 980px) {
+  .calendar-page {
+    padding-top: 34px;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 6px 2px 28px;
+  }
+
+  .hero__copy {
+    max-width: 100%;
+  }
+
+  .hero__title {
+    font-size: clamp(2.05rem, 5.2vw, 3rem);
+  }
+
+  .week-card {
+    align-self: start;
+    width: 300px;
+    max-width: 100%;
+    padding: 16px 20px 14px;
+    transform: none;
+  }
+
+  .week-card__top {
+    min-height: 34px;
+  }
+
+  .week-card__seal {
+    width: 34px;
+    height: 34px;
+    font-size: 10px;
+  }
+
+  .week-card__days {
+    margin-top: 12px;
+  }
+
+  .calendar-toolbar {
+    align-items: flex-start;
+  }
+
+  .calendar-toolbar__controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 760px) {
+  .calendar-frame {
+    padding: 20px 14px 16px;
+    border-radius: 18px;
+  }
+
+  .calendar-scroller {
+    padding: 7px 4px 11px 0;
+  }
+
+  .life-grid {
+    grid-template-columns: 34px repeat(52, 11px);
+    align-items: center;
+    width: max-content;
+    column-gap: 3px;
+    row-gap: 3px;
+  }
+
+  .week-cell {
+    width: 11px;
+    height: 11px;
+    aspect-ratio: auto;
+    border-radius: 2.8px;
+  }
+
+  .age-label {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    justify-content: flex-end;
+    width: 34px;
+    height: 13px;
+    padding-right: 4px;
+    background: var(--color-surface);
+    box-shadow: 5px 0 6px -4px var(--color-surface);
+    font-size: 9.5px;
+    line-height: 13px;
+  }
+
+  .age-label--decade {
+    font-size: 10px;
+  }
+
+  .age-label__unit {
+    font-size: 8.5px;
+  }
+
+  /* 横向滚动时，给固定年龄栏补一块连续的纸色底，避免相邻半列从行缝与右缘露出。 */
+  .age-label::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: 0;
+    bottom: -2px;
+    left: 0;
+    z-index: -1;
+    background: var(--color-surface);
+    pointer-events: none;
+  }
+
+  .calendar-scroller[data-scrolled="true"] .age-label::before {
+    right: -12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .calendar-page {
+    padding-top: 24px;
+  }
+
+  .hero {
+    gap: 18px;
+    padding: 0 0 22px;
+  }
+
+  .hero .eyebrow {
+    margin-bottom: 12px;
+    font-size: 10px;
+    gap: 7px;
+  }
+
+  .hero__title {
+    font-size: clamp(1.82rem, 8.8vw, 2.15rem);
+    line-height: 1.28;
+    letter-spacing: -0.018em;
+  }
+
+  .hero__lede {
+    gap: 2px 8px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
+  .hero__meta {
+    flex-wrap: nowrap;
+    margin-top: 16px;
+  }
+
+  .hero__meta > div {
+    gap: 5px;
+    padding: 0 10px;
+  }
+
+  .hero__meta > div:first-child {
+    padding-left: 0;
+  }
+
+  .hero__meta dt {
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero__meta dd {
+    font-size: 12px;
+  }
+
+  .week-card {
+    width: 100%;
+    padding: 14px 18px 12px;
+  }
+
+  .week-card__label,
+  .week-card__year {
+    display: inline-block;
+  }
+
+  .week-card__label {
+    margin-top: 0;
+  }
+
+  .week-card__range {
+    font-size: 24px;
+  }
+
+  .week-card__days {
+    margin-top: 10px;
+  }
+
+  .calendar-toolbar {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .calendar-toolbar__heading {
+    min-width: 0;
+  }
+
+  .calendar-toolbar__heading h2 {
+    font-size: 1.5rem;
+  }
+
+  .calendar-toolbar__sub {
+    font-size: 12px;
+  }
+
+  .calendar-toolbar__controls {
+    gap: 8px 10px;
+  }
+
+  .calendar-toolbar__controls .legend {
+    flex: 1 1 100%;
+  }
+
+  .legend {
+    gap: 4px 11px;
+  }
+
+  .legend li {
+    gap: 5px;
+    font-size: 11.5px;
+  }
+
+  .legend__swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+  }
+
+  .calendar-switch {
+    padding: 0 9px 0 11px;
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .locate-button {
+    padding: 0 11px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .calendar-switch .switch-control__track {
+    width: 40px;
+    height: 24px;
+  }
+
+  .calendar-switch .switch-control__thumb {
+    width: 18px;
+    height: 18px;
+  }
+
+  .calendar-switch.is-on .switch-control__thumb {
+    transform: translateX(16px);
+  }
+
+  .empty-note {
+    align-items: flex-start;
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+
+  .empty-note .text-link {
+    margin-left: 38px;
+  }
+
+  .calendar-footer {
+    margin-top: 10px;
+    padding-top: 11px;
+    font-size: 11px;
+  }
+
+  .calendar-footer__note {
+    text-align: left;
+  }
+}

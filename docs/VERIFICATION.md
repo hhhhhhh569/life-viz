@@ -334,3 +334,10 @@ Playwright 仅临时装在 `.tmp/`（已 `.gitignore`），不进入项目依赖
 - 导入不支持恢复到“当前数据与备份任选其一”——导入即整体替换，替换前的数据在备份键中。
 - 分享卡的像素图固定展示心情指标（规格原文即“最近 365 天心情像素图”），不提供切换。
 - 未在真机移动端浏览器实测；分享卡在 360px 屏幕上的预览按宽度缩放显示，未做单独验收。
+
+### 10.5 发布与线上验证（2026-12-20）
+
+- 版本号升到 **0.3.0**（M2/M3/M4 一起发布；`package.json` 与 `src/constants.ts` 一致，页脚/设置“关于”随常量更新）。
+- 提交 `777014b`（M2–M3）与 `62bc8c9`（M4 + 版本号）一起推送到 `origin/main`；GitHub Actions [Run #4 · 50608030559](https://github.com/hhhhhhh569/life-viz/actions/runs/50608030559) 的 test、build、deploy 全部 success。
+- 线上 `https://hhhhhhh569.github.io/life-viz/` 返回的 HTML 引用 `assets/index-BGbJ23Df.js` / `index-Yw32fWt9.css`，与本地 `dist/` 产物哈希一致；页脚显示 0.3.0。
+- 线上 Edge headless 实测 9 组断言全部通过：导出（`life-viz-backup-20261220.json`）→ 清空（回到引导、两个 key 删除）→ 重新引导 → 导入还原（`settings` 与 `logs` 与清空前一致）；全程 console error `[]`、外部请求仅 `hhhhhhh569.github.io`。线上与本地行为一致。

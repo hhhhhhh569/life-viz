@@ -12,7 +12,7 @@ import {
 } from '../lib/validation';
 import { HabitFields } from './HabitFields';
 import { CloseIcon } from './icons';
-import { SettingsAboutData } from './SettingsAboutData';
+import { SettingsAboutData, type SettingsAboutDataProps } from './SettingsAboutData';
 import { SwitchControl } from './SwitchControl';
 
 interface SettingsDialogProps {
@@ -20,6 +20,8 @@ interface SettingsDialogProps {
   today: Date;
   onClose: () => void;
   onSave: (nextSettings: Settings) => SaveResult;
+  /** 数据管理（导出/导入/清空）的回调，由 App 提供。 */
+  dataActions: SettingsAboutDataProps['dataActions'];
 }
 
 export function SettingsDialog({
@@ -27,6 +29,7 @@ export function SettingsDialog({
   today,
   onClose,
   onSave,
+  dataActions,
 }: SettingsDialogProps) {
   const dialogRef = useModal<HTMLDivElement>(onClose);
   const [birthDate, setBirthDate] = useState(settings.birthDate);
@@ -221,7 +224,7 @@ export function SettingsDialog({
               </div>
             </section>
 
-            <SettingsAboutData />
+            <SettingsAboutData dataActions={dataActions} />
           </div>
 
           <footer className="settings-form__footer">

@@ -1,7 +1,7 @@
 {
   "name": "life-viz",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "人生周历：把一生画成一张周历，把每一天记成温和的数据。",
   "scripts": {

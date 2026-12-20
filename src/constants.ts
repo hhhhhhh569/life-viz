@@ -5,7 +5,7 @@ import type { EnergyScore, HabitDef, MoodScore } from './lib/types';
  * 页面标题、顶栏品牌、引导页与设置页都引用它，改名时不需要四处搜索。
  */
 export const APP_NAME = '人生周历';
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.3.0';
 export const APP_TAGLINE = '把一生画成一张周历，把每一天记成温和的数据。';
 
 /** 正式数据只存在这一个 localStorage key 里。 */

@@ -21,6 +21,10 @@ class MemoryStorage implements StorageLike {
     if (this.failOnSet) throw new Error('quota exceeded');
     this.values.set(key, value);
   }
+
+  removeItem(key: string): void {
+    this.values.delete(key);
+  }
 }
 
 function validData(): AppDataV1 {

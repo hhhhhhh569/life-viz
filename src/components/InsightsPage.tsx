@@ -16,6 +16,7 @@ import { HeatmapCard } from './HeatmapCard';
 import { ArrowRightIcon } from './icons';
 import { InsightStatCards } from './InsightStatCards';
 import { PeriodCompareCard } from './PeriodCompareCard';
+import { ShareCardDialog } from './ShareCardDialog';
 import { TrendCharts } from './TrendCharts';
 
 interface InsightsPageProps {
@@ -25,6 +26,8 @@ interface InsightsPageProps {
   today: Date;
   onSaveDayLog: (date: ISODate, draft: DayLogDraft) => DayLogSubmitResult;
   onGoRecord: () => void;
+  /** 分享卡下载成功/失败的中文反馈（App 的 toast）。 */
+  onNotify: (message: string) => void;
 }
 
 /**
@@ -37,8 +40,10 @@ export function InsightsPage({
   today,
   onSaveDayLog,
   onGoRecord,
+  onNotify,
 }: InsightsPageProps) {
   const [editingDate, setEditingDate] = useState<ISODate | null>(null);
+  const [shareCardOpen, setShareCardOpen] = useState(false);
 
   const stats = useMemo(
     () => getDashboardStats(logs, settings.birthDate, today),
@@ -130,6 +135,34 @@ export function InsightsPage({
       <TrendCharts points={trendPoints} />
 
       <PeriodCompareCard logs={logs} today={today} onGoRecord={onGoRecord} />
+
+      <section className="share-card-section" aria-labelledby="share-card-section-title">
+        <div className="share-card-section__copy">
+          <h2 id="share-card-section-title" className="share-card-section__title">
+            生成回顾卡片
+          </h2>
+          <p className="share-card-section__hint">
+            一张竖版图片：已走过的周数、记录的天数与最近一年的心情颜色。不含出生日期、笔记或习惯名称。
+          </p>
+        </div>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => setShareCardOpen(true)}
+        >
+          生成回顾卡片
+        </button>
+      </section>
+
+      {shareCardOpen && (
+        <ShareCardDialog
+          logs={logs}
+          birthDate={settings.birthDate}
+          today={today}
+          onClose={() => setShareCardOpen(false)}
+          onNotify={onNotify}
+        />
+      )}
 
       {dialogDate && (
         <DayEditorDialog

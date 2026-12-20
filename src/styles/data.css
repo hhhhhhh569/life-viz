@@ -1,0 +1,165 @@
+/* M4：数据管理（导出/导入/清空）、二次确认弹窗与回顾分享卡 */
+
+/* 危险操作按钮（清空数据） */
+.button--danger {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: #fffdf9;
+}
+
+.button--danger:hover {
+  background: #8a3423;
+}
+
+/* 数据管理区激活态：沿用 data-actions 布局，去掉“即将开放”徽标 */
+.data-actions--active {
+  margin-top: 16px;
+}
+
+/* 二次确认弹窗 */
+.confirm-dialog {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 32px));
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  padding: 24px;
+  outline: none;
+}
+
+.confirm-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.confirm-dialog__header h2 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.confirm-dialog__description {
+  margin: 12px 0 20px;
+  color: var(--color-ink-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.confirm-dialog__actions .button {
+  min-height: 44px;
+}
+
+/* 回顾分享卡：面板入口 */
+.share-card-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+}
+
+.share-card-section__title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  margin: 0 0 6px;
+  color: var(--color-ink);
+}
+
+.share-card-section__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-ink-muted);
+  max-width: 56ch;
+  line-height: 1.7;
+}
+
+/* 回顾分享卡预览弹窗 */
+.share-card-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-lg, 18px);
+  box-shadow: var(--shadow-float);
+  padding: 24px;
+  outline: none;
+}
+
+.share-card-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.share-card-dialog__header h2 {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  margin: 4px 0 6px;
+  color: var(--color-ink);
+}
+
+.share-card-dialog__header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-ink-muted);
+  line-height: 1.7;
+}
+
+.share-card-dialog__body {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+/* 画布本身就是 1080×1920 高清分辨率，预览按宽度等比缩小，不额外乘 devicePixelRatio */
+.share-card-canvas {
+  width: min(300px, 78vw);
+  height: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-paper);
+}
+
+.share-card-dialog__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.share-card-dialog__note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-ink-soft);
+}
+
+.share-card-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.share-card-dialog__actions .button {
+  min-height: 44px;
+}

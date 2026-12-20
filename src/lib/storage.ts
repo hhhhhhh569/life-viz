@@ -1,4 +1,4 @@
-import { STORAGE_KEY } from '../constants';
+import { IMPORT_BACKUP_KEY, STORAGE_KEY } from '../constants';
 import type { AppDataV1 } from './types';
 import { validateAppData } from './validation';
 
@@ -6,6 +6,7 @@ import { validateAppData } from './validation';
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 }
 
 export interface StorageOptions {
@@ -102,6 +103,88 @@ export function saveAppData(
     return {
       ok: false,
       error: '保存到本机失败：浏览器本地存储不可用或空间不足。',
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * 把当前数据写入独立的备份 key（导入新备份前的保险，M4）。
+ * 主 key 完全不动：备份失败时调用方应放弃导入，而不是继续覆盖。
+ */
+export function writeImportBackup(
+  data: AppDataV1,
+  options: StorageOptions = {},
+): SaveResult {
+  const today = options.today ?? new Date();
+  const validation = validateAppData(data, today);
+  if (!validation.ok) {
+    return { ok: false, error: `当前数据校验未通过：${validation.errors[0]}` };
+  }
+
+  const storage = resolveStorage(options.storage);
+  if (!storage) {
+    return {
+      ok: false,
+      error: '无法访问浏览器本地存储，请确认没有禁用站点数据。',
+    };
+  }
+  try {
+    storage.setItem(IMPORT_BACKUP_KEY, JSON.stringify(data));
+  } catch {
+    return {
+      ok: false,
+      error: '写入本机备份失败：浏览器本地存储不可用或空间不足。',
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * 读取导入前的备份。损坏或不合法的备份返回 null（备份只是保险，不参与主流程），
+ * 绝不把坏备份当成空数据写回主 key。
+ */
+export function readImportBackup(options: StorageOptions = {}): AppDataV1 | null {
+  const today = options.today ?? new Date();
+  const storage = resolveStorage(options.storage);
+  if (!storage) return null;
+
+  let raw: string | null;
+  try {
+    raw = storage.getItem(IMPORT_BACKUP_KEY);
+  } catch {
+    return null;
+  }
+  if (raw === null) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    const validation = validateAppData(parsed, today);
+    return validation.ok ? (parsed as AppDataV1) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 清空所有本机数据：主 key 与导入备份 key 一起删除。
+ * removeItem 极少失败；失败时旧数据仍在，返回中文原因交给界面提示。
+ */
+export function clearAppData(options: StorageOptions = {}): SaveResult {
+  const storage = resolveStorage(options.storage);
+  if (!storage) {
+    return {
+      ok: false,
+      error: '无法访问浏览器本地存储，请确认没有禁用站点数据。',
+    };
+  }
+  try {
+    storage.removeItem(STORAGE_KEY);
+    storage.removeItem(IMPORT_BACKUP_KEY);
+  } catch {
+    return {
+      ok: false,
+      error: '清空失败：浏览器本地存储不可用，请重试。',
     };
   }
   return { ok: true };

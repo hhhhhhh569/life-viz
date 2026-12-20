@@ -240,3 +240,43 @@
 5. 平均值统一显示 1 位小数、差值按 1 位小数计算后再展示，避免界面出现 `0.30000000000000004`。
 6. 面板内编辑使用与周抽屉相同的右侧栏（≤720px 底部面板）与 toast 文案，不再新增第二套编辑交互或文案。
 7. 分享卡不在本轮范围：它需要原生 Canvas 与下载流程，属于独立交付，留待下一轮。M4 的导出/导入/正式清空同样未开始。
+
+## D14. M4 数据导入导出、清空与回顾分享卡（2026-12-20）
+
+> 本节记录 M4 在规格留白处的最小假设。M4 只做：设置数据管理（导出/导入/清空）、设置收尾接线、回顾分享卡。M5 的打磨与发布不做；D11/D13 冻结的已接受限制（周历 Canvas/虚拟化、React Fast Refresh、屏幕阅读器审计、存储损坏抢救、多标签页实时同步、双指缩放）一律不处理。
+
+### D14.1 导出
+
+- 导出文件名 `life-viz-backup-YYYYMMDD.json`（本地日期，`getExportFileName`）；内容为 `JSON.stringify(createExportEnvelope(data, new Date()), null, 2)`，即 `{ app: "life-viz", schemaVersion: 1, exportedAt: ISO 时间戳, data }`，`data` 是当前 `AppDataV1` 原样引用（settings + logs），不做任何裁剪或美化。
+- 下载走 `lib/download.ts` 的 `Blob + <a download>`，本地生成、不发起任何网络请求。导出成功/失败均有中文 toast。
+
+### D14.2 导入
+
+- 校验分三层，全部在 `lib/backup.ts`：① 外层信封（`app === "life-viz"`、`schemaVersion === 1`、`exportedAt` 为有效 ISO 时间戳、`data` 存在）；② 内容复用 `validateAppData`（与 localStorage 读取同一套规则，日期真实性、不晚于今天、字段范围/步长/updatedAt）；③ 导入专属规则——**记录不得早于 `data.settings.birthDate`**。之所以放在导入层而不是改 `validateAppData`：本地保存路径由 `saveDayLog` 保证不会写入出生前记录，改公共校验会扩大对读取路径的影响面。
+- 不合法时：toast 显示第一条中文错误并注明“当前数据未改动”，不写任何 key（包括备份键），React 状态不变。
+- 合法时：先弹二次确认框（显示备份包含的天数、当前天数与备份说明），确认后执行顺序为 `writeImportBackup(当前数据) → saveAppData(导入数据) → setData`。`saveAppData` 是单次 `setItem` 的原子写，主 key 失败时旧值保持不变；备份写入失败则放弃导入。`life-viz:backup` 在导入成功后保留，作为用户手动的最后一份本机备份（不提供界面一键还原，可通过导出/开发工具读取；记为已知限制）。
+- 设置对话框里用隐藏的 `<input type="file" accept="application/json,.json">` 选文件，`FileReader` 读文本后交给 `parseImportText`；读取失败按非法 JSON 处理并提示。
+- 二次确认弹窗由新组件 `ConfirmDialog` 提供（复用 `useModal` 的焦点循环/Esc/焦点归还），导入与清空共用；导入确认为主色按钮，清空为新增的 `.button--danger` 红色按钮。
+
+### D14.3 清空所有数据
+
+- 二次确认后删除 `life-viz:v1` 与 `life-viz:backup` 两个 key（最小假设：“清空所有数据”包含导入备份键），随后 `setData(null)` 回到首次引导并 toast 反馈。`removeItem` 失败时旧数据仍在并返回中文错误。
+- 清空后的还原路径是：重新完成引导 → 设置 → 导入之前的导出文件（备份键已被清空，用户应靠导出的 JSON 文件还原；确认弹窗文案已建议“先导出一份备份”）。
+
+### D14.4 回顾分享卡
+
+- 面板页新增「生成回顾卡片」区与 `ShareCardDialog` 预览弹窗；绘制在 `lib/shareCard.ts` 的 `drawShareCard`，固定 1080×1920。画布本身即为下载分辨率（预览由 CSS 等比缩小，1080px 源宽已高于任何预览尺寸，无需再乘 devicePixelRatio）——这是对“处理高 DPI”的最小实现。
+- 内容限定为：品牌名“人生周历”、一句按日期轮换的温和的话（`getCardSentence`，按当年天数百取模，同一天结果稳定）、已走过 N 周（`getCurrentWeekIndex`，与周历/面板口径一致）、记录 M 天（`getDashboardStats().loggedDays`）、最近 365 天心情像素图（复用 `getHeatmapSeries` 与面板五档分档）与生成日期。**不包含**出生日期、年龄细项、习惯名称或笔记内容。
+- Canvas 读不到 CSS 变量，五档心情配色在 `shareCard.ts` 里镜像一份 `tokens.css` 的 `--color-heat-mood-*` 与纸色/墨色，注释标明需与 token 同步。
+- 「下载 PNG」用 `canvas.toBlob('image/png')` + `downloadBlob`，文件名 `life-card-YYYYMMDD.png`；toBlob 返回空或抛错时 toast 中文失败原因，不静默。
+
+### D14.5 设置收尾
+
+- “数据与隐私”区的禁用占位替换为真实的导出/导入/清空按钮（`DataActions` 组件，App 注入回调）；“关于”区版本标注更新为“版本 0.1.0 · M4 预览”（版本号仍不 bump，沿用 D10/D13 口径）。
+- 设置页本身的字段（出生日期、预期寿命、习惯、默认显示未来周）在 M1 已实现，本轮只接线数据管理并确认既有行为满足要求：习惯改名保持 id、减少习惯时旧记录的历史 `true` 按 D12 由 `saveDayLog` 保留（`validateAppData` 允许历史习惯键），导出内容因此不丢失。
+- 新增 `StorageLike.removeItem` 为必选方法（原接口只有 get/set）：真实 localStorage 具备该方法，两个测试用的 `MemoryStorage` 补上即可；这是清空功能所需的最小接口扩展。
+
+### D14.6 测试与验证
+
+- 新增 `src/lib/backup.test.ts` 26 条：导出文件名/信封结构、导入校验（合法、非 JSON、缺 data、错 app、错版本、缺/坏 exportedAt、未来日期、出生前日期、出生当天允许、心情/睡眠/学习/updatedAt/预期寿命/生日越界）、备份键写入与主 key 不动、备份还原、损坏备份返回 null、备份失败放弃导入、导入失败不写任何 key、主 key 写入失败时备份键可还原、清空删除两个 key、清空失败保留数据。测试总数 9 文件 265 条全绿。
+- 真实浏览器验收（本机 Edge headless + `vite preview`，Playwright 仍只在 `.tmp/`）21 组断言全部通过，含“导出 → 清空 → 重新引导 → 导入还原一致（settings 与 logs 逐字节一致）”与“坏文件导入被拒且原数据逐字节不变、备份键未写入”；分享卡画布尺寸/文件名正确、全程无 console error、无外部请求。截图 `docs/screenshots/14-share-card.png`。

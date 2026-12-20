@@ -10,7 +10,15 @@ import { SettingsDialog } from './components/SettingsDialog';
 import { Toast, type ToastData } from './components/Toast';
 import { WeekDrawer } from './components/WeekDrawer';
 import { useToday } from './hooks/useToday';
+import {
+  createExportEnvelope,
+  getExportFileName,
+  parseImportText,
+  type ImportPrepareResult,
+} from './lib/backup';
+import { downloadBlob } from './lib/download';
 import { formatLocalDate } from './lib/date';
+import { formatNumber } from './lib/format';
 import { getLifeStats } from './lib/life';
 import {
   getLoggedWeekIndexes,
@@ -19,7 +27,12 @@ import {
   type DayLogSubmitResult,
 } from './lib/logs';
 import { createAppData, replaceSettings } from './lib/settings';
-import { loadAppData, saveAppData } from './lib/storage';
+import {
+  clearAppData,
+  loadAppData,
+  saveAppData,
+  writeImportBackup,
+} from './lib/storage';
 import type { SaveResult } from './lib/storage';
 import type { AppDataV1, ISODate, Settings } from './lib/types';
 
@@ -158,6 +171,73 @@ export default function App() {
     [data, persist, showToast],
   );
 
+  /** 导出 JSON 备份：life-viz-backup-YYYYMMDD.json，纯本地下载。 */
+  const handleExportData = useCallback(() => {
+    if (!data) return;
+    try {
+      const envelope = createExportEnvelope(data, new Date());
+      const blob = new Blob([JSON.stringify(envelope, null, 2)], {
+        type: 'application/json',
+      });
+      downloadBlob(blob, getExportFileName(new Date()));
+      showToast('备份文件已导出，请妥善保存。');
+    } catch {
+      showToast('导出失败：浏览器拒绝了文件下载，请重试。');
+    }
+  }, [data, showToast]);
+
+  /** 读取用户选择的文件文本并校验；失败时 toast 中文原因，结果供二次确认弹窗使用。 */
+  const handleImportText = useCallback(
+    (text: string): ImportPrepareResult => {
+      const result = parseImportText(text, today);
+      if (!result.ok) {
+        showToast(
+          `导入失败：${result.errors[0] ?? '备份文件不合法。'}当前数据未改动。`,
+        );
+      }
+      return result;
+    },
+    [showToast, today],
+  );
+
+  /** 二次确认后的真正导入：先备份当前数据到独立 key，再原子替换主 key。 */
+  const handleImportConfirm = useCallback(
+    (imported: AppDataV1) => {
+      if (!data) return;
+      const backup = writeImportBackup(data, { today });
+      if (!backup.ok) {
+        showToast(`导入失败：${backup.error}当前数据未改动。`);
+        return;
+      }
+      const saved = saveAppData(imported, { today });
+      if (!saved.ok) {
+        showToast(
+          `导入失败：${saved.error}当前数据未改动，导入前的数据仍在本机备份中。`,
+        );
+        return;
+      }
+      setData(imported);
+      setSettingsOpen(false);
+      showToast(
+        `导入成功，共 ${formatNumber(Object.keys(imported.logs).length)} 天记录。导入前的数据已备份到本机。`,
+      );
+    },
+    [data, showToast, today],
+  );
+
+  /** 清空所有数据：二次确认后删除主 key 与备份 key，回到首次引导。 */
+  const handleClearAllData = useCallback(() => {
+    const result = clearAppData({ today });
+    if (!result.ok) {
+      showToast(result.error);
+      return;
+    }
+    setData(null);
+    setSettingsOpen(false);
+    setActiveTab('calendar');
+    showToast('所有数据已清空，随时可以重新开始。');
+  }, [showToast, today]);
+
   const isOnboarding = data === null || !data.settings.onboarded;
 
   const loggedWeeks = useMemo(() => {
@@ -224,6 +304,7 @@ export default function App() {
             today={today}
             onSaveDayLog={handleSaveDayLog}
             onGoRecord={handleGoRecord}
+            onNotify={showToast}
           />
         )}
       </main>
@@ -257,6 +338,13 @@ export default function App() {
           today={today}
           onClose={closeSettings}
           onSave={handleSaveSettings}
+          dataActions={{
+            logsCount: Object.keys(data.logs).length,
+            onExport: handleExportData,
+            onImportText: handleImportText,
+            onImportConfirm: handleImportConfirm,
+            onClearAll: handleClearAllData,
+          }}
         />
       )}
       <Toast toast={toast} onDismiss={dismissToast} />

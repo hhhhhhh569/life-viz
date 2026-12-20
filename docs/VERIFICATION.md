@@ -1,4 +1,4 @@
-# M0–M3 验收记录（第 1–7 节为 M1 / 首次部署历史，第 8 节为 M2，第 9 节为 M3）
+# M0–M4 验收记录（第 1–7 节为 M1 / 首次部署历史，第 8 节为 M2，第 9 节为 M3，第 10 节为 M4）
 
 > 验收日期：2026-12-19（Asia/Shanghai，M1/M2）与 2026-12-20（M3）；第 9 节为 M3 记录。
 > 验收范围：第 1–7 节只到 M1；第 8 节为 M2；第 9 节为 M3 面板。分享卡与 M4 仍按规格留白，不参与本轮通过/不通过判定。
@@ -295,3 +295,42 @@ Playwright 仅临时装在 `.tmp/`（已 `.gitignore`），不进入项目依赖
 - 未在真机移动 Safari/Firefox 或真实低端设备实测；仅本机 Windows Edge headless 的 1280/768/360。365 个 SVG `<rect>` 在 360px 下需横向滑动查看，未做双指缩放。
 - 像素图 hover tooltip 依赖指针；触屏上以点击打开表单为主，tooltip 在聚焦时同样可用（键盘已验证）。
 - 面板指标切换不持久化，刷新回到“心情”；这是为避免扩大设置数据模型的有意取舍。
+
+## 10. M4 验收记录（2026-12-20）
+
+> 本节记录 M4（数据导入导出、正式清空、设置收尾、回顾分享卡）的验证。D11/D13 冻结的已接受限制本轮一律未处理。
+
+### 10.1 命令结果
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm run test`（`TEMP`/`TMP` 指向工作区 `.tmp/tmp`） | **9 个测试文件、265 条用例全部通过**（原 239 条 + `src/lib/backup.test.ts` 26 条） |
+| `npm run build` | 通过：`tsc --noEmit` 无报错；`dist/` 产物约 301.9 kB JS / 94.5 kB gzip、82.8 kB CSS / 15.5 kB gzip |
+| `npm run typecheck` | 无输出（通过） |
+| 依赖 | `package.json` 未变：运行时仍只有 `react`、`react-dom`；没有新增任何包 |
+
+### 10.2 单测覆盖（新增 `src/lib/backup.test.ts`，26 条）
+
+- 导出：文件名 `life-viz-backup-YYYYMMDD.json` 补零；信封 `{ app, schemaVersion, exportedAt, data }` 且 `data` 原样引用。
+- 导入校验：合法还原；非 JSON；缺 `data`；`app` 错误；`schemaVersion` 错版本；缺/坏 `exportedAt`；未来日期；出生前日期（导入专属规则）；出生当天允许；心情 9、睡眠 7.3、学习 1441、缺 `updatedAt`、预期寿命 49、生日 2004-02-30 全部拦截且错误为中文。
+- 备份键与原子替换：`writeImportBackup` 写 `life-viz:backup` 且主 key 逐字节不动；`readImportBackup` 原样还原；损坏/不合法备份返回 null；备份写入失败返回中文错误且主 key 不动；导入校验失败不写任何 key；`saveAppData` 失败（模拟配额）时原数据仍在且备份键可还原。
+- 清空：删除 `life-viz:v1` 与 `life-viz:backup` 两个 key 后读取为 empty；空存储清空也成功；`removeItem` 失败返回中文错误且数据保留。
+
+### 10.3 真实浏览器验收（21 组断言全部通过）
+
+生产构建 `vite preview`（本机 Edge headless，Playwright 仅临时装在 `.tmp/`），1280×1000、`zh-CN`、`Asia/Shanghai`：
+
+1. 预置 2 天记录进入周历；设置中导出/导入/清空三按钮可用。
+2. **导出**：文件名 `life-viz-backup-20261220.json`；JSON 结构 `app/schemaVersion/exportedAt/data` 正确、`data.logs` 与本机一致；toast 反馈。
+3. **坏文件导入**：非 JSON 文件被拒并显示中文错误；`life-viz:v1` 逐字节不变；`life-viz:backup` 未被写入。
+4. **合法导入**：确认弹窗显示“包含 3 天记录”与备份说明；确认后主数据被替换、`life-viz:backup` 保存导入前数据；toast“导入成功，共 3 天记录。导入前的数据已备份到本机。”。
+5. **清空 → 导入还原一致**：清空二次确认后回到首次引导，两个 key 都被删除；重新引导后导入最初的导出文件，`settings` 与 `logs` 与清空前**完全一致**（逐字段比对通过）。
+6. **回顾分享卡**：面板入口打开预览弹窗，画布 `width=1080 height=1920`；「下载 PNG」得到 `life-card-20261220.png`（卡片内容见 `docs/screenshots/14-share-card.png`：品牌名、温和一句话、已走过 1,187 周、记录 2 天、最近 365 天心情像素图、生成日期，无出生日期/习惯/笔记）。
+7. 全程 console error `[]`、page error `[]`、外部请求 `[]`。
+
+### 10.4 M4 已知限制
+
+- `life-viz:backup` 只能在同设备浏览器的 DevTools/重新导入流程中使用，设置页没有“一键还原备份”入口（导入合法备份前的自动备份仅为保险，见 D14.2）。
+- 导入不支持恢复到“当前数据与备份任选其一”——导入即整体替换，替换前的数据在备份键中。
+- 分享卡的像素图固定展示心情指标（规格原文即“最近 365 天心情像素图”），不提供切换。
+- 未在真机移动端浏览器实测；分享卡在 360px 屏幕上的预览按宽度缩放显示，未做单独验收。

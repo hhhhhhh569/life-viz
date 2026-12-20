@@ -65,6 +65,10 @@ class MemoryStorage implements StorageLike {
     if (this.failOnSet) throw new Error('quota exceeded');
     this.values.set(key, value);
   }
+
+  removeItem(key: string): void {
+    this.values.delete(key);
+  }
 }
 
 describe('DayLog 草稿：空状态与回填', () => {

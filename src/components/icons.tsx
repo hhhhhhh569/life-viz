@@ -91,6 +91,25 @@ export function ArrowRightIcon({ size = 18, className }: IconProps) {
   );
 }
 
+export function DownloadIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 4v11M6.5 10.5 12 16l5.5-5.5M4.5 19.5h15" />
+    </svg>
+  );
+}
+
 export function LockIcon({ size = 20, className }: IconProps) {
   return (
     <svg

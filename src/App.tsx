@@ -3,17 +3,27 @@ import { APP_NAME, APP_VERSION } from './constants';
 import { AppHeader, type TabId } from './components/AppHeader';
 import { CalendarPage } from './components/CalendarPage';
 import { BrandMark } from './components/icons';
+import { InsightsPage } from './components/InsightsPage';
 import { Onboarding } from './components/Onboarding';
-import { PlaceholderPage } from './components/PlaceholderPage';
+import { RecordPage } from './components/RecordPage';
 import { SettingsDialog } from './components/SettingsDialog';
 import { Toast, type ToastData } from './components/Toast';
 import { WeekDrawer } from './components/WeekDrawer';
 import { useToday } from './hooks/useToday';
+import { formatLocalDate } from './lib/date';
 import { getLifeStats } from './lib/life';
+import {
+  getLoggedWeekIndexes,
+  saveDayLog,
+  type DayLogDraft,
+  type DayLogSubmitResult,
+} from './lib/logs';
 import { createAppData, replaceSettings } from './lib/settings';
 import { loadAppData, saveAppData } from './lib/storage';
 import type { SaveResult } from './lib/storage';
-import type { AppDataV1, Settings } from './lib/types';
+import type { AppDataV1, ISODate, Settings } from './lib/types';
+
+const EMPTY_WEEK_SET: ReadonlySet<number> = new Set();
 
 export default function App() {
   const today = useToday();
@@ -82,6 +92,42 @@ export default function App() {
   const handleGoRecord = useCallback(() => setActiveTab('record'), []);
   const handleGoCalendar = useCallback(() => setActiveTab('calendar'), []);
 
+  /**
+   * 所有每日记录的唯一提交入口（记录页与周抽屉共用）：
+   * 纯逻辑先校验并构造下一份数据，再走 persist 落盘；任何一步失败都不改界面与旧存储。
+   */
+  const handleSaveDayLog = useCallback(
+    (date: ISODate, draft: DayLogDraft): DayLogSubmitResult => {
+      if (!data) {
+        const error = '当前没有可保存的数据，请刷新页面后重试。';
+        return { ok: false, errors: { form: error }, error };
+      }
+      const todayISO = formatLocalDate(today);
+      const next = saveDayLog(data, date, draft, { today });
+      if (!next.ok) {
+        return { ok: false, errors: next.errors, error: next.error };
+      }
+      const stored = persist(next.data);
+      if (!stored.ok) {
+        return { ok: false, errors: { form: stored.error }, error: stored.error };
+      }
+
+      if (next.action === 'deleted') {
+        showToast(
+          date === todayISO ? '今天的记录已清空。' : '这一天的记录已清空。',
+        );
+      } else if (date === todayISO) {
+        showToast('已记下，今天也算数。');
+      } else {
+        showToast(
+          next.action === 'created' ? '已补记这一天。' : '这一天的记录已更新。',
+        );
+      }
+      return { ok: true, action: next.action };
+    },
+    [data, persist, showToast, today],
+  );
+
   const handleShowFutureChange = useCallback(
     (nextShowFuture: boolean) => {
       if (!data || data.settings.showFuture === nextShowFuture) return;
@@ -114,6 +160,11 @@ export default function App() {
 
   const isOnboarding = data === null || !data.settings.onboarded;
 
+  const loggedWeeks = useMemo(() => {
+    if (!data || !stats) return EMPTY_WEEK_SET;
+    return getLoggedWeekIndexes(data.logs, stats.weekZeroStart, stats.totalWeeks);
+  }, [data, stats]);
+
   if (isOnboarding || !data || !stats) {
     return (
       <div className="app app--onboarding">
@@ -132,6 +183,8 @@ export default function App() {
   }
 
   const hasLogs = Object.keys(data.logs).length > 0;
+  const todayISO = formatLocalDate(today);
+  const todayLogged = Boolean(data.logs[todayISO]);
 
   return (
     <div className="app">
@@ -150,12 +203,28 @@ export default function App() {
             stats={stats}
             today={today}
             hasLogs={hasLogs}
+            loggedWeeks={loggedWeeks}
+            todayLogged={todayLogged}
             onOpenWeek={handleOpenWeek}
             onShowFutureChange={handleShowFutureChange}
             onGoRecord={handleGoRecord}
           />
+        ) : activeTab === 'record' ? (
+          <RecordPage
+            settings={data.settings}
+            today={today}
+            todayLog={data.logs[todayISO]}
+            onSaveDayLog={handleSaveDayLog}
+            onGoCalendar={handleGoCalendar}
+          />
         ) : (
-          <PlaceholderPage variant={activeTab} onGoCalendar={handleGoCalendar} />
+          <InsightsPage
+            settings={data.settings}
+            logs={data.logs}
+            today={today}
+            onSaveDayLog={handleSaveDayLog}
+            onGoRecord={handleGoRecord}
+          />
         )}
       </main>
       <footer className="site-footer">
@@ -176,6 +245,9 @@ export default function App() {
           weekIndex={drawerWeek}
           stats={stats}
           today={today}
+          settings={data.settings}
+          logs={data.logs}
+          onSaveDayLog={handleSaveDayLog}
           onClose={closeDrawer}
         />
       )}

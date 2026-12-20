@@ -9,10 +9,16 @@ interface ThisWeekCardProps {
   weekStart: Date;
   weekNumber: number;
   today: Date;
+  todayLogged: boolean;
 }
 
-/** 首屏右侧的本周纸卡：只用形状示意这一周的七天，不代表任何记录数据。 */
-export function ThisWeekCard({ weekStart, weekNumber, today }: ThisWeekCardProps) {
+/** 首屏右侧的本周纸卡：形状只示意这一周的七天，底部的文字说明今天是否已记录。 */
+export function ThisWeekCard({
+  weekStart,
+  weekNumber,
+  today,
+  todayLogged,
+}: ThisWeekCardProps) {
   const todayIndex = daysBetween(weekStart, today);
   const weekEnd = addDays(weekStart, 6);
 
@@ -32,6 +38,10 @@ export function ThisWeekCard({ weekStart, weekNumber, today }: ThisWeekCardProps
       </p>
       <p className="week-card__year">
         {weekStart.getFullYear()} 年 · 第 {formatNumber(weekNumber)} 周
+      </p>
+      <p className={`week-card__today${todayLogged ? ' is-recorded' : ''}`}>
+        <span className="week-card__today-mark" aria-hidden="true" />
+        {todayLogged ? '今天已记录 · 可随时修改' : '今天还没记录 · 填一项就可以'}
       </p>
       <div className="week-card__days" aria-hidden="true">
         {Array.from({ length: 7 }, (_, dayIndex) => {

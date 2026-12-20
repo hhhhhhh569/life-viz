@@ -186,6 +186,14 @@
   border-top: 1px solid var(--color-line);
 }
 
+.day-row-item {
+  display: block;
+}
+
+.day-row-item--today {
+  margin: 4px 0;
+}
+
 .day-row {
   position: relative;
   display: grid;
@@ -208,6 +216,155 @@
   border-radius: 14px;
   background: #fdf5ea;
   box-shadow: inset 3px 0 0 var(--color-clay);
+}
+
+.day-row-item--today .day-row--today {
+  margin: 0;
+}
+
+/* 可点击的 7 天行：重置按钮外观，保留手账列表的布局与至少 44px 的触控高度。 */
+.day-row--action {
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 6px 12px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.day-row-item .day-row--action {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.day-row-item .day-row--action.day-row--today {
+  border-bottom-color: transparent;
+}
+
+.day-row-item:last-child .day-row--action {
+  border-bottom: 0;
+}
+
+.day-row--action:hover {
+  background: rgba(251, 241, 228, 0.62);
+}
+
+.day-row--action:focus-visible {
+  z-index: 1;
+  border-radius: 12px;
+  outline: 2px solid var(--color-clay-deep);
+  outline-offset: -2px;
+}
+
+.day-row--action.day-row--today {
+  padding: 11px 11px 11px 14px;
+}
+
+.day-row--action.day-row--today:hover {
+  background: #fbefdf;
+}
+
+.day-row--action .day-row__weekday {
+  font-size: 15.5px;
+}
+
+.day-row__placeholder--makeup {
+  color: var(--color-clay-deep);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.day-row__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+
+.edit-hint {
+  color: var(--color-clay-deep);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* 真实记录摘要 */
+
+.day-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.day-entry__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+}
+
+.day-entry__metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--color-ink);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+.day-entry__metric-label {
+  color: var(--color-ink-muted);
+  font-size: 11px;
+}
+
+.day-entry__habits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.habit-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 1px solid #d9c8b3;
+  border-radius: 999px;
+  background: #fbf5ea;
+  color: var(--color-ink-soft);
+  font-size: 11px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.habit-tag span {
+  color: var(--color-sage-deep);
+  font-weight: 700;
+}
+
+.day-entry__note {
+  color: var(--color-ink-soft);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.day-entry__empty-details {
+  color: var(--color-ink-muted);
+  font-size: 12px;
+  line-height: 1.6;
 }
 
 .day-row__date {
@@ -408,8 +565,20 @@
     padding: 9px 10px 9px 13px;
   }
 
+  .day-row--action {
+    padding: 11px 5px 11px 9px;
+  }
+
+  .day-row--action.day-row--today {
+    padding: 10px 10px 10px 13px;
+  }
+
   .day-row__placeholder {
     font-size: 12px;
+  }
+
+  .day-row__placeholder--makeup {
+    font-size: 14px;
   }
 
   .future-state {

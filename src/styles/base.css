@@ -118,6 +118,27 @@ svg {
   transform: translateY(0);
 }
 
+/* ---------- 页面标题（周历 / 记录 / 面板共用） ---------- */
+
+.page-title {
+  max-width: 820px;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: clamp(2.05rem, 3.9vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.page-lede {
+  max-width: 640px;
+  margin-top: 15px;
+  color: var(--color-ink-soft);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
 /* ---------- 按钮 ---------- */
 
 .button {

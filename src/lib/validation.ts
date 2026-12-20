@@ -2,6 +2,7 @@ import {
   HABIT_NAME_MAX_LENGTH,
   MAX_LIFE_EXPECTANCY,
   MIN_LIFE_EXPECTANCY,
+  NOTE_MAX_LENGTH,
 } from '../constants';
 import {
   daysBetween,
@@ -304,8 +305,8 @@ export function validateDayLog(
   }
 
   if (value.note !== undefined) {
-    if (typeof value.note !== 'string' || value.note.length > 140) {
-      errors.push('备注必须是不超过 140 字的文本。');
+    if (typeof value.note !== 'string' || value.note.length > NOTE_MAX_LENGTH) {
+      errors.push(`备注必须是不超过 ${NOTE_MAX_LENGTH} 字的文本。`);
     }
   }
 

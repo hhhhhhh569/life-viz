@@ -17,6 +17,8 @@ interface CalendarPageProps {
   stats: LifeStats;
   today: Date;
   hasLogs: boolean;
+  loggedWeeks: ReadonlySet<number>;
+  todayLogged: boolean;
   onOpenWeek: (weekIndex: number) => void;
   onShowFutureChange: (showFuture: boolean) => void;
   onGoRecord: () => void;
@@ -27,6 +29,8 @@ export function CalendarPage({
   stats,
   today,
   hasLogs,
+  loggedWeeks,
+  todayLogged,
   onOpenWeek,
   onShowFutureChange,
   onGoRecord,
@@ -104,6 +108,7 @@ export function CalendarPage({
           weekStart={stats.currentWeekStart}
           weekNumber={stats.currentWeekNumber}
           today={today}
+          todayLogged={todayLogged}
         />
       </div>
 
@@ -133,6 +138,10 @@ export function CalendarPage({
               <li>
                 <span className="legend__swatch legend__swatch--future" aria-hidden="true" />
                 未来
+              </li>
+              <li>
+                <span className="legend__swatch legend__swatch--logged" aria-hidden="true" />
+                有记录
               </li>
             </ul>
             <SwitchControl
@@ -164,10 +173,10 @@ export function CalendarPage({
             </span>
             <p>
               <strong>这一页还留着空白。</strong>
-              还没有记录也没关系，下一步就从记下今天开始。
+              还没有记录也没关系，从记下今天开始就好。
             </p>
             <button type="button" className="text-link" onClick={onGoRecord}>
-              去记录页看看
+              去记录今天
               <ArrowRightIcon size={14} />
             </button>
           </div>
@@ -186,6 +195,7 @@ export function CalendarPage({
             weekZeroStart={stats.weekZeroStart}
             totalWeeks={stats.totalWeeks}
             currentWeekIndex={stats.currentWeekIndex}
+            loggedWeeks={loggedWeeks}
             onOpenWeek={onOpenWeek}
           />
         </div>

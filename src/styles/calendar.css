@@ -207,6 +207,36 @@
   letter-spacing: 0.02em;
 }
 
+.week-card__today {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  color: var(--color-ink-muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.week-card__today-mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgba(43, 42, 40, 0.34);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.week-card__today.is-recorded {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.week-card__today.is-recorded .week-card__today-mark {
+  border-color: var(--color-clay-strong);
+  background: var(--color-clay-strong);
+  box-shadow: inset 0 0 0 1.5px #fffaf1;
+}
+
 .week-card__days {
   position: relative;
   display: grid;
@@ -367,6 +397,23 @@
 .legend__swatch--future {
   border: 1px solid rgba(43, 42, 40, 0.25);
   background: transparent;
+}
+
+.legend__swatch--logged {
+  border: 1px solid rgba(138, 66, 38, 0.26);
+  background: var(--color-clay);
+}
+
+.legend__swatch--logged::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fffdf9;
+  box-shadow: 0 0 0 1px rgba(43, 42, 40, 0.5);
 }
 
 .calendar-switch {
@@ -606,6 +653,23 @@
 .week-cell--future {
   border-color: rgba(43, 42, 40, 0.17);
   background: transparent;
+}
+
+/* 这一周至少有一条真实记录：格子角落的小圆点 + aria-label 中的“已有记录”。 */
+.week-cell__log-mark {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 30%;
+  height: 30%;
+  min-width: 3px;
+  min-height: 3px;
+  border-radius: 50%;
+  background: #fffdf9;
+  box-shadow:
+    0 0 0 1px rgba(43, 42, 40, 0.52),
+    0 0 0 2px rgba(255, 253, 249, 0.24);
+  pointer-events: none;
 }
 
 /* 未来周遮罩：覆盖在 future 格子上方，只淡出、不删除 DOM；压住颜色也挡住点击。 */

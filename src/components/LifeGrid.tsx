@@ -1,8 +1,10 @@
 import {
   Fragment,
   memo,
+  useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import type {
   FocusEvent,
@@ -26,6 +28,8 @@ interface LifeGridProps {
   weekZeroStart: Date;
   totalWeeks: number;
   currentWeekIndex: number;
+  /** 含有真实记录的周索引；只有这些小格子会重渲染并显示“有记录”标记。 */
+  loggedWeeks?: ReadonlySet<number>;
   onOpenWeek: (weekIndex: number) => void;
 }
 
@@ -43,10 +47,46 @@ const STATUS_TEXT: Record<WeekStatus, string> = {
   future: '未来',
 };
 
+interface WeekCellProps {
+  index: number;
+  status: WeekStatus;
+  baseLabel: string;
+  logged: boolean;
+  tabbable: boolean;
+}
+
+/**
+ * 单个周格单独 memo：保存一条记录时，只有“有记录”标记发生变化的那几格重渲染，
+ * 其余 4,000 多格保持不动；点击与键盘仍由网格容器统一委托。
+ */
+const WeekCell = memo(function WeekCell({
+  index,
+  status,
+  baseLabel,
+  logged,
+  tabbable,
+}: WeekCellProps) {
+  return (
+    <button
+      type="button"
+      className={`week-cell week-cell--${status}${
+        logged ? ' week-cell--logged' : ''
+      }`}
+      data-week-index={index}
+      data-logged={logged ? 'true' : undefined}
+      aria-label={logged ? `${baseLabel}，已有记录` : baseLabel}
+      tabIndex={tabbable ? 0 : -1}
+    >
+      {logged && <span className="week-cell__log-mark" aria-hidden="true" />}
+    </button>
+  );
+});
+
 function LifeGridComponent({
   weekZeroStart,
   totalWeeks,
   currentWeekIndex,
+  loggedWeeks,
   onOpenWeek,
 }: LifeGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -76,6 +116,12 @@ function LifeGridComponent({
     Math.max(currentWeekIndex, 0),
     Math.max(totalWeeks - 1, 0),
   );
+  // 用状态记录唯一的 Tab 停靠格，方向键移动时只让新旧两格重渲染，不触碰整张网格。
+  const [tabStop, setTabStop] = useState(initialTabStop);
+  useEffect(() => {
+    setTabStop(initialTabStop);
+  }, [initialTabStop]);
+
   // 点击事件委托在容器上：4,420 个格子共享一个处理器，不给每格单独挂监听。
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
@@ -92,12 +138,10 @@ function LifeGridComponent({
       '[data-week-index]',
     );
     if (!target) return;
-    gridRef.current
-      ?.querySelectorAll<HTMLButtonElement>('.week-cell[tabindex="0"]')
-      .forEach((cell) => {
-        if (cell !== target) cell.tabIndex = -1;
-      });
-    target.tabIndex = 0;
+    const index = Number(target.dataset.weekIndex);
+    if (Number.isInteger(index)) {
+      setTabStop((previous) => (previous === index ? previous : index));
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -178,12 +222,12 @@ function LifeGridComponent({
               <span className="age-label__unit">岁</span>
             </span>
           )}
-          <button
-            type="button"
-            className={`week-cell week-cell--${cell.status}`}
-            data-week-index={cell.index}
-            aria-label={cell.ariaLabel}
-            tabIndex={cell.index === initialTabStop ? 0 : -1}
+          <WeekCell
+            index={cell.index}
+            status={cell.status}
+            baseLabel={cell.ariaLabel}
+            logged={loggedWeeks?.has(cell.index) ?? false}
+            tabbable={cell.index === tabStop}
           />
         </Fragment>
       ))}

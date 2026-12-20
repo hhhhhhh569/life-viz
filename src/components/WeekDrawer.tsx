@@ -1,48 +1,75 @@
+import { useEffect, useRef, useState } from 'react';
 import { useModal } from '../hooks/useModal';
-import { addDays, compareDays, formatLocalDate } from '../lib/date';
+import { addDays } from '../lib/date';
 import {
   formatChineseRange,
   formatMonthDay,
   formatNumber,
-  formatWeekdayShort,
 } from '../lib/format';
 import {
   getWeekRange,
   getWeekStatus,
   type LifeStats,
 } from '../lib/life';
+import type {
+  DayLogDraft,
+  DayLogSubmitResult,
+} from '../lib/logs';
+import type { DayLog, ISODate, Settings } from '../lib/types';
+import { DayLogForm } from './DayLogForm';
 import { CloseIcon } from './icons';
+import { WeekDayList } from './WeekDayList';
 
 interface WeekDrawerProps {
   weekIndex: number;
   stats: LifeStats;
   today: Date;
+  settings: Settings;
+  logs: Record<ISODate, DayLog>;
+  onSaveDayLog: (date: ISODate, draft: DayLogDraft) => DayLogSubmitResult;
   onClose: () => void;
 }
 
-type DayState = 'before' | 'upcoming' | 'today' | 'arrived';
-
-function getDayState(date: Date, stats: LifeStats, today: Date): DayState {
-  if (compareDays(date, stats.birthDate) < 0) return 'before';
-  if (compareDays(today, date) < 0) return 'upcoming';
-  if (formatLocalDate(date) === formatLocalDate(today)) return 'today';
-  return 'arrived';
-}
-
-const DAY_PLACEHOLDER: Record<DayState, { main: string; hint?: string }> = {
-  before: { main: '出生前的日子' },
-  upcoming: { main: '这一天还没到来' },
-  today: { main: '今天，正等着被你记下', hint: '记录功能即将开放' },
-  arrived: { main: '这一天的记录，下一步可以写在这里', hint: '记录功能即将开放' },
-};
-
-export function WeekDrawer({ weekIndex, stats, today, onClose }: WeekDrawerProps) {
+export function WeekDrawer({
+  weekIndex,
+  stats,
+  today,
+  settings,
+  logs,
+  onSaveDayLog,
+  onClose,
+}: WeekDrawerProps) {
   const drawerRef = useModal<HTMLDivElement>(onClose);
+  const listRef = useRef<HTMLDivElement>(null);
+  const lastEditingDateRef = useRef<ISODate | null>(null);
+  const [editingDate, setEditingDate] = useState<ISODate | null>(null);
+
   const range = getWeekRange(stats.weekZeroStart, weekIndex);
   const status = getWeekStatus(weekIndex, stats.currentWeekIndex);
   const isFuture = status === 'future';
-  const statusLabel = status === 'past' ? '已走过' : status === 'current' ? '本周' : '未来';
-  const days = Array.from({ length: 7 }, (_, offset) => addDays(range.start, offset));
+  const statusLabel =
+    status === 'past' ? '已走过' : status === 'current' ? '本周' : '未来';
+  const days = Array.from({ length: 7 }, (_, offset) =>
+    addDays(range.start, offset),
+  );
+
+  const openEditor = (date: ISODate) => {
+    lastEditingDateRef.current = date;
+    setEditingDate(date);
+  };
+
+  const closeEditor = () => setEditingDate(null);
+
+  // 保存或取消补记后回到 7 天列表，把焦点还给刚刚编辑的那一天。
+  useEffect(() => {
+    if (editingDate !== null) return;
+    const lastDate = lastEditingDateRef.current;
+    if (!lastDate) return;
+    lastEditingDateRef.current = null;
+    listRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-day="${lastDate}"]`)
+      ?.focus({ preventScroll: true });
+  }, [editingDate]);
 
   return (
     <div
@@ -104,8 +131,25 @@ export function WeekDrawer({ weekIndex, stats, today, onClose }: WeekDrawerProps
               ))}
             </div>
             <h3>这一周还没到来</h3>
-            <p className="future-state__range">{formatChineseRange(range.start, range.end)}</p>
+            <p className="future-state__range">
+              {formatChineseRange(range.start, range.end)}
+            </p>
             <p className="future-state__note">先把这一页留白，日子会慢慢走到这里。</p>
+          </div>
+        ) : editingDate !== null ? (
+          <div className="week-drawer__body week-drawer__body--editing">
+            <DayLogForm
+              key={editingDate}
+              date={editingDate}
+              settings={settings}
+              log={logs[editingDate]}
+              variant="drawer"
+              autoFocus
+              onSubmit={onSaveDayLog}
+              onSaved={closeEditor}
+              onCancel={closeEditor}
+              cancelLabel="返回这一周"
+            />
           </div>
         ) : (
           <div className="week-drawer__body">
@@ -113,29 +157,18 @@ export function WeekDrawer({ weekIndex, stats, today, onClose }: WeekDrawerProps
               <h3>这一周的七天</h3>
               <span>周一至周日 · 7 天</span>
             </div>
-            <ol className="day-list">
-              {days.map((date) => {
-                const state = getDayState(date, stats, today);
-                const placeholder = DAY_PLACEHOLDER[state];
-                return (
-                  <li key={formatLocalDate(date)} className={`day-row day-row--${state}`}>
-                    <div className="day-row__date">
-                      <span className="day-row__weekday">{formatWeekdayShort(date)}</span>
-                      <span className="day-row__md">{formatMonthDay(date)}</span>
-                    </div>
-                    <div className="day-row__content">
-                      <span className="day-row__placeholder">{placeholder.main}</span>
-                      {placeholder.hint && (
-                        <span className="day-row__hint">{placeholder.hint}</span>
-                      )}
-                    </div>
-                    {state === 'today' && <span className="today-badge">今天</span>}
-                  </li>
-                );
-              })}
-            </ol>
+            <div ref={listRef}>
+              <WeekDayList
+                days={days}
+                birthDate={stats.birthDate}
+                today={today}
+                habits={settings.habits}
+                logs={logs}
+                onEditDay={openEditor}
+              />
+            </div>
             <p className="week-drawer__footnote">
-              现在先翻看走过的每一周；下一步，就能把每天的心情和足迹写在这里。
+              点任意已到来的日子，可以补记或修改。一切只保存在这台设备里。
             </p>
           </div>
         )}

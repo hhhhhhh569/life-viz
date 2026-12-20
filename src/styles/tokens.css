@@ -27,6 +27,28 @@
   --color-error-bg: #fbede8;
   --color-error-line: #e8bfb2;
 
+  /* M3 数据可视化：低饱和暖纸色阶；未记录统一为暖灰米色，心情避免红色警告 */
+  --color-heat-empty: #e8e0d3;
+  --color-heat-mood-0: #8fa9ba;
+  --color-heat-mood-1: #aec3c4;
+  --color-heat-mood-2: #d4d1b6;
+  --color-heat-mood-3: #eac08f;
+  --color-heat-mood-4: #df9568;
+  --color-heat-study-0: #c5d7d8;
+  --color-heat-study-1: #f0d5ae;
+  --color-heat-study-2: #ecc08f;
+  --color-heat-study-3: #e3a06a;
+  --color-heat-study-4: #c97850;
+  --color-heat-energy-0: #d3ded4;
+  --color-heat-energy-1: #b8d0bf;
+  --color-heat-energy-2: #98bea4;
+  --color-heat-energy-3: #73a087;
+  --color-heat-energy-4: #4f7e67;
+  --color-chart-mood: #b55d3f;
+  --color-chart-energy: #3f7d78;
+  --color-chart-study: #e2a06d;
+  --color-chart-study-today: #c96f4a;
+
   /* 字体：全部为系统回退，不加载任何网络字体 */
   --font-serif: Georgia, "Noto Serif SC", "Songti SC", "STSong",
     "Source Han Serif SC", "SimSun", serif;
